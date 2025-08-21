@@ -1,0 +1,203 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Admin Dashboard - InternQuest{% endblock %}
+
+{% block extra_css %}
+<style>
+    .stats-card {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border: none;
+        color: white;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    
+    .stats-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    }
+    
+    .stats-card .card-body {
+        padding: 2rem;
+    }
+    
+    .stats-number {
+        font-size: 3rem;
+        font-weight: bold;
+        margin-bottom: 0.5rem;
+    }
+    
+    .stats-label {
+        font-size: 1.1rem;
+        opacity: 0.9;
+    }
+    
+    .admin-actions .card {
+        border: none;
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(10px);
+        transition: transform 0.3s ease;
+    }
+    
+    .admin-actions .card:hover {
+        transform: translateY(-3px);
+    }
+    
+    .action-btn {
+        background: linear-gradient(45deg, #667eea, #764ba2);
+        border: none;
+        color: white;
+        padding: 0.75rem 1.5rem;
+        border-radius: 25px;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        display: inline-block;
+    }
+    
+    .action-btn:hover {
+        transform: scale(1.05);
+        color: white;
+        text-decoration: none;
+    }
+    
+    .recent-activity {
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(10px);
+        border: none;
+        border-radius: 15px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h1 class="display-4 fw-bold text-center mb-4">
+                <i class="fas fa-tachometer-alt"></i> Admin Dashboard
+            </h1>
+            <p class="lead text-center text-muted">Manage your InternQuest platform</p>
+        </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="row mb-5">
+        <div class="col-md-4 mb-4">
+            <div class="card stats-card h-100">
+                <div class="card-body text-center">
+                    <i class="fas fa-users fa-3x mb-3"></i>
+                    <div class="stats-number">{{ total_users }}</div>
+                    <div class="stats-label">Total Users</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-4">
+            <div class="card stats-card h-100">
+                <div class="card-body text-center">
+                    <i class="fas fa-briefcase fa-3x mb-3"></i>
+                    <div class="stats-number">{{ total_internships }}</div>
+                    <div class="stats-label">Total Internships</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-4">
+            <div class="card stats-card h-100">
+                <div class="card-body text-center">
+                    <i class="fas fa-file-alt fa-3x mb-3"></i>
+                    <div class="stats-number">{{ total_applications }}</div>
+                    <div class="stats-label">Total Applications</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Actions -->
+    <div class="row admin-actions mb-5">
+        <div class="col-md-6 mb-4">
+            <div class="card h-100">
+                <div class="card-body text-center">
+                    <i class="fas fa-cog fa-3x mb-3 text-primary"></i>
+                    <h5 class="card-title">Django Admin</h5>
+                    <p class="card-text">Access the full Django admin interface for detailed management</p>
+                    <a href="/admin/" class="action-btn" target="_blank">
+                        <i class="fas fa-external-link-alt"></i> Open Admin Panel
+                    </a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 mb-4">
+            <div class="card h-100">
+                <div class="card-body text-center">
+                    <i class="fas fa-users-cog fa-3x mb-3 text-success"></i>
+                    <h5 class="card-title">User Management</h5>
+                    <p class="card-text">Manage users, profiles, and permissions</p>
+                    <a href="/admin/accounts/user/" class="action-btn" target="_blank">
+                        <i class="fas fa-users"></i> Manage Users
+                    </a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 mb-4">
+            <div class="card h-100">
+                <div class="card-body text-center">
+                    <i class="fas fa-briefcase fa-3x mb-3 text-warning"></i>
+                    <h5 class="card-title">Internship Management</h5>
+                    <p class="card-text">Review and manage internship postings</p>
+                    <a href="/admin/internships/internship/" class="action-btn" target="_blank">
+                        <i class="fas fa-briefcase"></i> Manage Internships
+                    </a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 mb-4">
+            <div class="card h-100">
+                <div class="card-body text-center">
+                    <i class="fas fa-file-alt fa-3x mb-3 text-info"></i>
+                    <h5 class="card-title">Application Management</h5>
+                    <p class="card-text">Review and manage student applications</p>
+                    <a href="/admin/applications/application/" class="action-btn" target="_blank">
+                        <i class="fas fa-file-alt"></i> Manage Applications
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card recent-activity">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-bolt"></i> Quick Actions
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3 mb-3">
+                            <a href="/admin/accounts/user/add/" class="btn btn-outline-primary w-100">
+                                <i class="fas fa-user-plus"></i> Add User
+                            </a>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <a href="/admin/internships/internship/add/" class="btn btn-outline-success w-100">
+                                <i class="fas fa-plus"></i> Add Internship
+                            </a>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <a href="/admin/internships/category/add/" class="btn btn-outline-warning w-100">
+                                <i class="fas fa-tags"></i> Add Category
+                            </a>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <a href="/admin/" class="btn btn-outline-info w-100">
+                                <i class="fas fa-database"></i> View All Models
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

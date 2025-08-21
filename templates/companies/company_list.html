@@ -1,0 +1,105 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Companies - InternQuest{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="bg-primary text-white py-5">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-8 mx-auto text-center">
+                <h1 class="display-4 fw-bold mb-4">Partner Companies</h1>
+                <p class="lead">Discover amazing companies offering internship opportunities to students worldwide.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Search Section -->
+<section class="py-5 bg-light">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="card shadow">
+                    <div class="card-body p-4">
+                        <form method="GET" action="{% url 'company_list' %}">
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <input type="text" name="industry" class="form-control" placeholder="Industry" value="{{ request.GET.industry }}">
+                                </div>
+                                <div class="col-md-4">
+                                    <input type="text" name="location" class="form-control" placeholder="Location" value="{{ request.GET.location }}">
+                                </div>
+                                <div class="col-md-2">
+                                    <button type="submit" class="btn btn-primary w-100">Search</button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Companies List -->
+<section class="py-5">
+    <div class="container">
+        <div class="row">
+            {% if companies %}
+            {% for company in companies %}
+            <div class="col-lg-4 col-md-6 mb-4">
+                <div class="card h-100 shadow-sm">
+                    <div class="card-body">
+                        <div class="d-flex align-items-center mb-3">
+                            {% if company.company_profile.logo %}
+                            <img src="{{ company.company_profile.logo.url }}" alt="{{ company.company_profile.company_name }}" class="company-logo me-3">
+                            {% else %}
+                            <div class="company-logo bg-light d-flex align-items-center justify-content-center me-3">
+                                <i class="bi bi-building text-muted"></i>
+                            </div>
+                            {% endif %}
+                            <div>
+                                <h5 class="card-title mb-1">{{ company.company_profile.company_name }}</h5>
+                                <p class="text-muted mb-0">{{ company.company_profile.industry }}</p>
+                            </div>
+                        </div>
+                        
+                        <p class="card-text">{{ company.company_profile.description|truncatewords:15 }}</p>
+                        
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <span class="badge bg-secondary">{{ company.company_profile.company_size }}</span>
+                            <span class="text-muted">{{ company.company_profile.location }}</span>
+                        </div>
+                        
+                        <div class="d-flex justify-content-between align-items-center">
+                            <small class="text-muted">{{ company.internships.count }} internships</small>
+                            <a href="{% url 'company_detail' company.pk %}" class="btn btn-outline-primary btn-sm">View Company</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+            {% else %}
+            <div class="col-12">
+                <div class="text-center py-5">
+                    <i class="bi bi-building display-1 text-muted"></i>
+                    <h4 class="mt-3">No Companies Found</h4>
+                    <p class="text-muted">Try adjusting your search criteria or check back later.</p>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</section>
+
+<!-- Call to Action -->
+<section class="py-5 bg-light">
+    <div class="container text-center">
+        <h2 class="mb-4">Are You a Company?</h2>
+        <p class="lead mb-4">Join our platform and start posting internship opportunities to connect with talented students.</p>
+        <a href="{% url 'company_signup' %}" class="btn btn-primary btn-lg">Join as Company</a>
+    </div>
+</section>
+{% endblock %} 

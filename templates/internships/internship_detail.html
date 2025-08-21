@@ -1,0 +1,289 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ internship.title }} - InternQuest{% endblock %}
+
+{% block content %}
+{% csrf_token %}
+<div class="container py-5">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'home' %}" class="text-decoration-none">Home</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'internship_list' %}" class="text-decoration-none">Internships</a></li>
+            <li class="breadcrumb-item active" aria-current="page">{{ internship.title }}</li>
+        </ol>
+    </nav>
+
+    <div class="row">
+        <!-- Main Content -->
+        <div class="col-lg-8">
+            <!-- Internship Header -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <div>
+                            <h1 class="h2 mb-2">{{ internship.title }}</h1>
+                            <p class="text-muted mb-2">
+                                <i class="bi bi-building me-2"></i>
+                                <a href="{% url 'company_detail' internship.company.id %}" class="text-decoration-none">
+                                    {{ internship.company.companyprofile.company_name }}
+                                </a>
+                            </p>
+                            <div class="d-flex flex-wrap gap-2 mb-3">
+                                <span class="badge bg-primary">{{ internship.category.name }}</span>
+                                <span class="badge bg-{% if internship.internship_type == 'full_time' %}success{% else %}warning{% endif %}">
+                                    {{ internship.get_internship_type_display }}
+                                </span>
+                                <span class="badge bg-info">{{ internship.get_experience_level_display }}</span>
+                                {% if internship.is_remote %}
+                                    <span class="badge bg-secondary">Remote</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="text-end">
+                            <h4 class="text-success mb-1">₹{{ internship.stipend }}/month</h4>
+                            <small class="text-muted">{{ internship.duration }}</small>
+                        </div>
+                    </div>
+
+                    <!-- Key Details -->
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <div class="d-flex align-items-center">
+                                <i class="bi bi-geo-alt text-primary me-2"></i>
+                                <span>{{ internship.location }}</span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="d-flex align-items-center">
+                                <i class="bi bi-calendar text-primary me-2"></i>
+                                <span>Deadline: {{ internship.deadline|date:"M d, Y" }}</span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="d-flex align-items-center">
+                                <i class="bi bi-people text-primary me-2"></i>
+                                <span>{{ internship.applications.count }} applications</span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="d-flex align-items-center">
+                                <i class="bi bi-clock text-primary me-2"></i>
+                                <span>Posted {{ internship.created_at|timesince }} ago</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Description -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0"><i class="bi bi-info-circle me-2"></i>Description</h5>
+                </div>
+                <div class="card-body">
+                    <p class="mb-0">{{ internship.description|linebreaks }}</p>
+                </div>
+            </div>
+
+            <!-- Requirements -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0"><i class="bi bi-list-check me-2"></i>Requirements</h5>
+                </div>
+                <div class="card-body">
+                    <p class="mb-0">{{ internship.requirements|linebreaks }}</p>
+                </div>
+            </div>
+
+            <!-- Responsibilities -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0"><i class="bi bi-list-task me-2"></i>Responsibilities</h5>
+                </div>
+                <div class="card-body">
+                    <p class="mb-0">{{ internship.responsibilities|linebreaks }}</p>
+                </div>
+            </div>
+
+            <!-- Benefits -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0"><i class="bi bi-gift me-2"></i>Benefits</h5>
+                </div>
+                <div class="card-body">
+                    <p class="mb-0">{{ internship.benefits|linebreaks }}</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="col-lg-4">
+            <!-- Apply Button -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-body text-center">
+                    {% if user.is_authenticated and user.user_type == 'student' %}
+                        <a href="{% url 'apply_internship' internship.id %}" class="btn btn-primary btn-lg w-100 mb-3">
+                            <i class="bi bi-send me-2"></i>Apply Now
+                        </a>
+                        <button class="btn btn-outline-secondary w-100" onclick="bookmarkInternship({{ internship.id }})">
+                            <i class="bi bi-bookmark me-2"></i>Bookmark
+                        </button>
+                    {% elif user.is_authenticated and user.user_type == 'company' %}
+                        {% if user == internship.company %}
+                            <a href="{% url 'internship_update' internship.id %}" class="btn btn-primary w-100 mb-2">
+                                <i class="bi bi-pencil me-2"></i>Edit Internship
+                            </a>
+                            <a href="{% url 'internship_applications' internship.id %}" class="btn btn-outline-primary w-100">
+                                <i class="bi bi-people me-2"></i>View Applications
+                            </a>
+                        {% else %}
+                            <div class="alert alert-info">
+                                <i class="bi bi-info-circle me-2"></i>
+                                Only the posting company can manage this internship
+                            </div>
+                        {% endif %}
+                    {% else %}
+                        <a href="{% url 'login' %}" class="btn btn-primary btn-lg w-100 mb-3">
+                            <i class="bi bi-box-arrow-in-right me-2"></i>Login to Apply
+                        </a>
+                        <p class="text-muted small">Sign in to apply for this internship</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Company Info -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-light">
+                    <h6 class="mb-0"><i class="bi bi-building me-2"></i>Company Information</h6>
+                </div>
+                <div class="card-body">
+                    <h6 class="mb-2">{{ internship.company.companyprofile.company_name }}</h6>
+                    <p class="text-muted small mb-2">{{ internship.company.companyprofile.industry }}</p>
+                    <p class="text-muted small mb-2">
+                        <i class="bi bi-geo-alt me-1"></i>{{ internship.company.companyprofile.location }}
+                    </p>
+                    <p class="text-muted small mb-3">{{ internship.company.companyprofile.company_size }} employees</p>
+                    <a href="{% url 'company_detail' internship.company.id %}" class="btn btn-outline-primary btn-sm w-100">
+                        View Company Profile
+                    </a>
+                </div>
+            </div>
+
+            <!-- Quick Stats -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-light">
+                    <h6 class="mb-0"><i class="bi bi-graph-up me-2"></i>Quick Stats</h6>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-6">
+                            <h5 class="text-primary mb-1">{{ internship.applications.count }}</h5>
+                            <small class="text-muted">Applications</small>
+                        </div>
+                        <div class="col-6">
+                            <h5 class="text-success mb-1">{{ internship.max_applications }}</h5>
+                            <small class="text-muted">Max Positions</small>
+                        </div>
+                    </div>
+                    <div class="progress mt-3" style="height: 8px;">
+                        <div class="progress-bar" role="progressbar" 
+                             style="width: {% widthratio internship.applications.count internship.max_applications 100 %}%">
+                        </div>
+                    </div>
+                    <small class="text-muted mt-2 d-block">
+                        {{ internship.applications.count }} of {{ internship.max_applications }} positions filled
+                    </small>
+                </div>
+            </div>
+
+            <!-- Share -->
+            <div class="card shadow-sm">
+                <div class="card-header bg-light">
+                    <h6 class="mb-0"><i class="bi bi-share me-2"></i>Share</h6>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex gap-2">
+                        <a href="#" class="btn btn-outline-primary btn-sm flex-fill">
+                            <i class="bi bi-linkedin"></i>
+                        </a>
+                        <a href="#" class="btn btn-outline-info btn-sm flex-fill">
+                            <i class="bi bi-twitter"></i>
+                        </a>
+                        <a href="#" class="btn btn-outline-success btn-sm flex-fill">
+                            <i class="bi bi-whatsapp"></i>
+                        </a>
+                        <button class="btn btn-outline-secondary btn-sm flex-fill" onclick="copyLink()">
+                            <i class="bi bi-link-45deg"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Similar Internships -->
+    <div class="mt-5">
+        <h4 class="mb-4">Similar Internships</h4>
+        <div class="row">
+            {% for similar_internship in similar_internships %}
+            <div class="col-md-6 col-lg-4 mb-4">
+                <div class="card h-100 shadow-sm">
+                    <div class="card-body">
+                        <h6 class="card-title">{{ similar_internship.title }}</h6>
+                        <p class="text-muted small mb-2">{{ similar_internship.company.companyprofile.company_name }}</p>
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <span class="badge bg-primary">{{ similar_internship.category.name }}</span>
+                            <span class="text-success fw-bold">₹{{ similar_internship.stipend }}</span>
+                        </div>
+                        <p class="card-text small text-muted">{{ similar_internship.description|truncatewords:20 }}</p>
+                        <a href="{% url 'internship_detail' similar_internship.id %}" class="btn btn-outline-primary btn-sm w-100">
+                            View Details
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function bookmarkInternship(internshipId) {
+    const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]') ? 
+        document.querySelector('[name=csrfmiddlewaretoken]').value : 
+        '{{ csrf_token }}';
+    
+    fetch(`/bookmark/${internshipId}/`, {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': csrfToken,
+            'Content-Type': 'application/json',
+        },
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            alert('Internship bookmarked successfully!');
+        } else {
+            alert('Error bookmarking internship');
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('Error bookmarking internship');
+    });
+}
+
+function copyLink() {
+    navigator.clipboard.writeText(window.location.href).then(function() {
+        alert('Link copied to clipboard!');
+    }, function(err) {
+        console.error('Could not copy text: ', err);
+    });
+}
+</script>
+{% endblock %} 

@@ -1,0 +1,437 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Internships - InternQuest{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="bg-gradient-primary text-white py-5">
+    <div class="container">
+        <div class="row align-items-center text-center">
+            <div class="col-lg-8 mx-auto">
+                <h1 class="display-4 fw-bold mb-4">Find Your Perfect Internship</h1>
+                <p class="lead">Browse through hundreds of internship opportunities from top companies worldwide and kickstart your career journey.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Search and Filter Section -->
+<section class="search-section">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-12">
+                <div class="search-form">
+                    <form method="GET" action="{% url 'internship_list' %}">
+                        <div class="row g-3">
+                            <div class="col-md-3">
+                                <div class="form-floating">
+                                    <input type="text" name="q" class="form-control" id="searchQuery" placeholder="Search internships..." value="{{ request.GET.q }}">
+                                    <label for="searchQuery"><i class="bi bi-search me-2"></i>Search Keywords</label>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="form-floating">
+                                    <input type="text" name="location" class="form-control" id="searchLocation" placeholder="Location" value="{{ request.GET.location }}">
+                                    <label for="searchLocation"><i class="bi bi-geo-alt me-2"></i>Location</label>
+                                </div>
+                            </div>
+                            <div class="col-md-2">
+                                <div class="form-floating">
+                                    <select name="category" class="form-select" id="searchCategory">
+                                        <option value="">All Categories</option>
+                                        {% for category in categories %}
+                                        <option value="{{ category.name }}" {% if request.GET.category == category.name %}selected{% endif %}>
+                                            {{ category.name }}
+                                        </option>
+                                        {% endfor %}
+                                    </select>
+                                    <label for="searchCategory"><i class="bi bi-tags me-2"></i>Category</label>
+                                </div>
+                            </div>
+                            <div class="col-md-2">
+                                <div class="form-floating">
+                                    <select name="type" class="form-select" id="searchType">
+                                        <option value="">All Types</option>
+                                        {% for type_choice in internship_types %}
+                                        <option value="{{ type_choice.0 }}" {% if request.GET.type == type_choice.0 %}selected{% endif %}>
+                                            {{ type_choice.1 }}
+                                        </option>
+                                        {% endfor %}
+                                    </select>
+                                    <label for="searchType"><i class="bi bi-briefcase me-2"></i>Type</label>
+                                </div>
+                            </div>
+                            <div class="col-md-2">
+                                <button type="submit" class="btn btn-primary w-100 h-100 d-flex align-items-center justify-content-center">
+                                    <i class="bi bi-search me-2"></i>Search
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Internships List -->
+<section class="py-5">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-3">
+                <!-- Filters Sidebar -->
+                <div class="filter-sidebar">
+                    <h5 class="mb-4 text-gradient">Filters</h5>
+                    
+                    <!-- Quick Stats -->
+                    <div class="mb-4 p-3 bg-light rounded-lg">
+                        <h6 class="text-muted mb-2">Quick Stats</h6>
+                        <div class="d-flex justify-content-between">
+                            <span class="small">Total Jobs:</span>
+                            <span class="small fw-bold text-primary">{{ page_obj.paginator.count|default:"0" }}</span>
+                        </div>
+                        <div class="d-flex justify-content-between">
+                            <span class="small">This Week:</span>
+                            <span class="small fw-bold text-success">24</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Internship Type -->
+                    <div class="mb-4">
+                        <h6 class="filter-title">Internship Type</h6>
+                        {% for type_choice in internship_types %}
+                        <div class="form-check mb-2">
+                            <input class="form-check-input" type="checkbox" name="type" value="{{ type_choice.0 }}" id="type_{{ type_choice.0 }}">
+                            <label class="form-check-label" for="type_{{ type_choice.0 }}">
+                                {{ type_choice.1 }}
+                            </label>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    
+                    <!-- Experience Level -->
+                    <div class="mb-4">
+                        <h6 class="filter-title">Experience Level</h6>
+                        {% for exp_choice in experience_levels %}
+                        <div class="form-check mb-2">
+                            <input class="form-check-input" type="checkbox" name="experience" value="{{ exp_choice.0 }}" id="exp_{{ exp_choice.0 }}">
+                            <label class="form-check-label" for="exp_{{ exp_choice.0 }}">
+                                {{ exp_choice.1 }}
+                            </label>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    
+                    <!-- Popular Locations -->
+                    <div class="mb-4">
+                        <h6 class="filter-title">Popular Locations</h6>
+                        <div class="d-flex flex-wrap gap-2">
+                            <button type="button" class="btn btn-outline-primary btn-sm location-filter" data-location="Remote">Remote</button>
+                            <button type="button" class="btn btn-outline-primary btn-sm location-filter" data-location="New York">New York</button>
+                            <button type="button" class="btn btn-outline-primary btn-sm location-filter" data-location="San Francisco">San Francisco</button>
+                            <button type="button" class="btn btn-outline-primary btn-sm location-filter" data-location="London">London</button>
+                        </div>
+                    </div>
+                    
+                    <div class="d-grid gap-2">
+                        <button type="button" class="btn btn-primary" onclick="applyFilters()">Apply Filters</button>
+                        <button type="button" class="btn btn-outline-secondary" onclick="clearFilters()">Clear All</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-9">
+                <!-- Results Header -->
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <div>
+                        <h4 class="mb-1">
+                            {% if page_obj %}
+                                <span class="text-primary">{{ page_obj.paginator.count }}</span> Internships Found
+                            {% else %}
+                                No Internships Found
+                            {% endif %}
+                        </h4>
+                        {% if request.GET.q %}
+                        <small class="text-muted">Showing results for "<strong>{{ request.GET.q }}</strong>"</small>
+                        {% endif %}
+                    </div>
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="dropdown">
+                            <button class="btn btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                                <i class="bi bi-sort-down me-2"></i>Sort By
+                            </button>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item" href="?{{ request.GET.urlencode }}&sort=recent"><i class="bi bi-clock me-2"></i>Most Recent</a></li>
+                                <li><a class="dropdown-item" href="?{{ request.GET.urlencode }}&sort=popular"><i class="bi bi-heart me-2"></i>Most Popular</a></li>
+                                <li><a class="dropdown-item" href="?{{ request.GET.urlencode }}&sort=deadline"><i class="bi bi-calendar me-2"></i>Deadline</a></li>
+                                <li><a class="dropdown-item" href="?{{ request.GET.urlencode }}&sort=title"><i class="bi bi-alphabet me-2"></i>Alphabetical</a></li>
+                            </ul>
+                        </div>
+                        <div class="btn-group" role="group">
+                            <button type="button" class="btn btn-outline-secondary active" id="gridView">
+                                <i class="bi bi-grid"></i>
+                            </button>
+                            <button type="button" class="btn btn-outline-secondary" id="listView">
+                                <i class="bi bi-list"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Internships Grid -->
+                {% if page_obj %}
+                <div class="row" id="internshipGrid">
+                    {% for internship in page_obj %}
+                    <div class="col-lg-6 col-md-6 mb-4">
+                        <div class="card internship-card h-100">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-start mb-3">
+                                    <div class="d-flex align-items-center flex-grow-1">
+                                        {% if internship.company.company_profile.logo %}
+                                            <img src="{{ internship.company.company_profile.logo.url }}" alt="{{ internship.company.company_profile.company_name }}" class="company-logo me-3">
+                                        {% else %}
+                                            <div class="company-logo me-3 bg-primary d-flex align-items-center justify-content-center">
+                                                <i class="bi bi-building text-white"></i>
+                                            </div>
+                                        {% endif %}
+                                        <div class="flex-grow-1">
+                                            <h5 class="card-title mb-1">{{ internship.title }}</h5>
+                                            <p class="card-text text-muted small mb-2">{{ internship.company.company_profile.company_name }}</p>
+                                            <div class="d-flex align-items-center text-muted small">
+                                                <i class="bi bi-geo-alt me-1"></i>{{ internship.location }}
+                                                <span class="mx-2">•</span>
+                                                <i class="bi bi-clock me-1"></i>{{ internship.created_at|timesince }} ago
+                                            </div>
+                                        </div>
+                                    </div>
+                                    {% if user.is_authenticated and user.user_type == 'student' %}
+                                    <button class="bookmark-btn ms-2" data-internship-id="{{ internship.id }}">
+                                        <i class="bi bi-bookmark"></i>
+                                    </button>
+                                    {% endif %}
+                                </div>
+                                
+                                <p class="card-text mb-3">{{ internship.description|truncatewords:20 }}</p>
+                                
+                                <div class="d-flex flex-wrap gap-2 mb-3">
+                                    <span class="badge badge-primary">{{ internship.internship_type }}</span>
+                                    <span class="badge bg-light text-dark">{{ internship.category.name }}</span>
+                                    {% if internship.is_remote %}
+                                    <span class="badge bg-success">Remote</span>
+                                    {% endif %}
+                                    {% if internship.is_featured %}
+                                    <span class="badge bg-warning">Featured</span>
+                                    {% endif %}
+                                </div>
+                                
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div class="d-flex align-items-center">
+                                        {% if internship.salary_min %}
+                                        <span class="text-success fw-bold me-3">
+                                            <i class="bi bi-currency-dollar"></i>${{ internship.salary_min }}-${{ internship.salary_max|default:"N/A" }}
+                                        </span>
+                                        {% endif %}
+                                        {% if internship.application_deadline %}
+                                        <small class="text-muted">
+                                            <i class="bi bi-calendar-event me-1"></i>
+                                            Deadline: {{ internship.application_deadline|date:"M d" }}
+                                        </small>
+                                        {% endif %}
+                                    </div>
+                                    <a href="{% url 'internship_detail' internship.pk %}" class="btn btn-outline-primary btn-sm">
+                                        View Details <i class="bi bi-arrow-right ms-1"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                
+                <!-- Pagination -->
+                {% if page_obj.has_other_pages %}
+                <nav aria-label="Internships pagination" class="mt-5">
+                    <ul class="pagination justify-content-center">
+                        {% if page_obj.has_previous %}
+                        <li class="page-item">
+                            <a class="page-link" href="?{{ request.GET.urlencode }}&page={{ page_obj.previous_page_number }}">
+                                <i class="bi bi-chevron-left"></i> Previous
+                            </a>
+                        </li>
+                        {% endif %}
+                        
+                        {% for num in page_obj.paginator.page_range %}
+                        {% if page_obj.number == num %}
+                        <li class="page-item active">
+                            <span class="page-link">{{ num }}</span>
+                        </li>
+                        {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                        <li class="page-item">
+                            <a class="page-link" href="?{{ request.GET.urlencode }}&page={{ num }}">{{ num }}</a>
+                        </li>
+                        {% endif %}
+                        {% endfor %}
+                        
+                        {% if page_obj.has_next %}
+                        <li class="page-item">
+                            <a class="page-link" href="?{{ request.GET.urlencode }}&page={{ page_obj.next_page_number }}">
+                                Next <i class="bi bi-chevron-right"></i>
+                            </a>
+                        </li>
+                        {% endif %}
+                    </ul>
+                </nav>
+                {% endif %}
+                
+                {% else %}
+                <!-- No Results -->
+                <div class="text-center py-5">
+                    <div class="mb-4">
+                        <i class="bi bi-search display-1 text-muted"></i>
+                    </div>
+                    <h4 class="mb-3">No Internships Found</h4>
+                    <p class="text-muted mb-4">We couldn't find any internships matching your criteria. Try adjusting your search or check back later for new opportunities.</p>
+                    <div class="d-flex justify-content-center gap-3">
+                        <a href="{% url 'internship_list' %}" class="btn btn-primary">View All Internships</a>
+                        <button class="btn btn-outline-secondary" onclick="clearFilters()">Clear Filters</button>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Apply filters function
+function applyFilters() {
+    const filters = {};
+    const checkboxes = document.querySelectorAll('input[type="checkbox"]:checked');
+    
+    checkboxes.forEach(checkbox => {
+        if (checkbox.name in filters) {
+            filters[checkbox.name].push(checkbox.value);
+        } else {
+            filters[checkbox.name] = [checkbox.value];
+        }
+    });
+    
+    const params = new URLSearchParams(window.location.search);
+    
+    // Clear existing filter params
+    params.delete('type');
+    params.delete('experience');
+    
+    // Add new filter params
+    Object.keys(filters).forEach(key => {
+        filters[key].forEach(value => {
+            params.append(key, value);
+        });
+    });
+    
+    window.location.search = params.toString();
+}
+
+// Clear filters function
+function clearFilters() {
+    const params = new URLSearchParams();
+    // Keep only search and sort parameters
+    if (new URLSearchParams(window.location.search).get('q')) {
+        params.set('q', new URLSearchParams(window.location.search).get('q'));
+    }
+    if (new URLSearchParams(window.location.search).get('sort')) {
+        params.set('sort', new URLSearchParams(window.location.search).get('sort'));
+    }
+    window.location.search = params.toString();
+}
+
+// Location filter buttons
+document.querySelectorAll('.location-filter').forEach(btn => {
+    btn.addEventListener('click', function() {
+        const location = this.dataset.location;
+        const params = new URLSearchParams(window.location.search);
+        params.set('location', location);
+        window.location.search = params.toString();
+    });
+});
+
+// View toggle functionality
+document.getElementById('gridView').addEventListener('click', function() {
+    this.classList.add('active');
+    document.getElementById('listView').classList.remove('active');
+    document.getElementById('internshipGrid').className = 'row';
+    // Store preference
+    localStorage.setItem('viewPreference', 'grid');
+});
+
+document.getElementById('listView').addEventListener('click', function() {
+    this.classList.add('active');
+    document.getElementById('gridView').classList.remove('active');
+    document.getElementById('internshipGrid').className = 'row';
+    // Change to list view (you can implement list view layout)
+    localStorage.setItem('viewPreference', 'list');
+});
+
+// Load saved view preference
+const savedView = localStorage.getItem('viewPreference');
+if (savedView === 'list') {
+    document.getElementById('listView').click();
+}
+
+// Bookmark functionality
+document.querySelectorAll('.bookmark-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+        const internshipId = this.dataset.internshipId;
+        const icon = this.querySelector('i');
+        
+        fetch(`/bookmark/${internshipId}/`, {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value,
+                'Content-Type': 'application/json',
+            },
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.status === 'bookmarked') {
+                icon.classList.remove('bi-bookmark');
+                icon.classList.add('bi-bookmark-fill');
+                this.classList.add('bookmarked');
+            } else {
+                icon.classList.remove('bi-bookmark-fill');
+                icon.classList.add('bi-bookmark');
+                this.classList.remove('bookmarked');
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+        });
+    });
+});
+
+// Auto-submit form on filter change
+document.querySelectorAll('input[type="checkbox"]').forEach(checkbox => {
+    checkbox.addEventListener('change', function() {
+        // Auto-apply filters after a short delay
+        clearTimeout(this.filterTimeout);
+        this.filterTimeout = setTimeout(applyFilters, 1000);
+    });
+});
+
+// Search suggestions (you can implement this with actual data)
+document.getElementById('searchQuery').addEventListener('input', function() {
+    // Implement search suggestions here
+});
+
+// Keyboard shortcuts
+document.addEventListener('keydown', function(e) {
+    if (e.ctrlKey && e.key === 'f') {
+        e.preventDefault();
+        document.getElementById('searchQuery').focus();
+    }
+});
+</script>
+{% endblock %} 

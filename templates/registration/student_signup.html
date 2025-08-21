@@ -1,0 +1,304 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load crispy_forms_tags %}
+
+{% block title %}Join as Student - InternQuest{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow-lg border-0">
+                <div class="card-body p-5">
+                    <!-- Header -->
+                    <div class="text-center mb-4">
+                        <div class="bg-primary rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 80px; height: 80px;">
+                            <i class="bi bi-person-badge text-white display-6"></i>
+                        </div>
+                        <h2 class="fw-bold mb-2">Join as Student</h2>
+                        <p class="text-muted">Create your student account and start your internship journey</p>
+                    </div>
+
+                    <!-- Registration Form -->
+                    <form method="post" enctype="multipart/form-data" id="studentSignupForm">
+                        {% csrf_token %}
+                        
+                        <!-- Personal Information -->
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <h5 class="text-primary mb-3">
+                                    <i class="bi bi-person-circle me-2"></i>Personal Information
+                                </h5>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="first_name" class="form-label">First Name *</label>
+                                <input type="text" class="form-control" id="first_name" name="first_name" required>
+                                <div class="invalid-feedback">Please enter your first name.</div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="last_name" class="form-label">Last Name *</label>
+                                <input type="text" class="form-control" id="last_name" name="last_name" required>
+                                <div class="invalid-feedback">Please enter your last name.</div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="email" class="form-label">Email Address *</label>
+                                <input type="email" class="form-control" id="email" name="email" required>
+                                <div class="invalid-feedback">Please enter a valid email address.</div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="phone" class="form-label">Phone Number</label>
+                                <input type="tel" class="form-control" id="phone" name="phone" placeholder="+91 8200175434">
+                            </div>
+                        </div>
+
+                        <!-- Account Security -->
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <h5 class="text-primary mb-3">
+                                    <i class="bi bi-shield-lock me-2"></i>Account Security
+                                </h5>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="username" class="form-label">Username *</label>
+                                <input type="text" class="form-control" id="username" name="username" required>
+                                <div class="invalid-feedback">Please choose a username.</div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="password1" class="form-label">Password *</label>
+                                <div class="input-group">
+                                    <input type="password" class="form-control" id="password1" name="password1" required>
+                                    <button class="btn btn-outline-secondary" type="button" id="togglePassword1">
+                                        <i class="bi bi-eye"></i>
+                                    </button>
+                                </div>
+                                <div class="invalid-feedback">Password must be at least 8 characters.</div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="password2" class="form-label">Confirm Password *</label>
+                                <div class="input-group">
+                                    <input type="password" class="form-control" id="password2" name="password2" required>
+                                    <button class="btn btn-outline-secondary" type="button" id="togglePassword2">
+                                        <i class="bi bi-eye"></i>
+                                    </button>
+                                </div>
+                                <div class="invalid-feedback">Passwords do not match.</div>
+                            </div>
+                        </div>
+
+                        <!-- Academic Information -->
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <h5 class="text-primary mb-3">
+                                    <i class="bi bi-mortarboard me-2"></i>Academic Information
+                                </h5>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="university" class="form-label">College/University *</label>
+                                <input type="text" class="form-control" id="university" name="university" required>
+                                <div class="invalid-feedback">Please enter your college/university name.</div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="major" class="form-label">Degree/Branch *</label>
+                                <select class="form-select" id="major" name="major" required>
+                                    <option value="">Select your degree/branch</option>
+                                    <option value="Computer Science">Computer Science</option>
+                                    <option value="Information Technology">Information Technology</option>
+                                    <option value="Electronics & Communication">Electronics & Communication</option>
+                                    <option value="Mechanical Engineering">Mechanical Engineering</option>
+                                    <option value="Civil Engineering">Civil Engineering</option>
+                                    <option value="Business Administration">Business Administration</option>
+                                    <option value="Marketing">Marketing</option>
+                                    <option value="Finance">Finance</option>
+                                    <option value="Human Resources">Human Resources</option>
+                                    <option value="Other">Other</option>
+                                </select>
+                                <div class="invalid-feedback">Please select your degree/branch.</div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="graduation_year" class="form-label">Year of Study *</label>
+                                <select class="form-select" id="graduation_year" name="graduation_year" required>
+                                    <option value="">Select year</option>
+                                    <option value="1">1st Year</option>
+                                    <option value="2">2nd Year</option>
+                                    <option value="3">3rd Year</option>
+                                    <option value="4">4th Year</option>
+                                </select>
+                                <div class="invalid-feedback">Please select your year of study.</div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="gpa" class="form-label">GPA (Optional)</label>
+                                <input type="number" class="form-control" id="gpa" name="gpa" min="0" max="10" step="0.01" placeholder="e.g., 8.5">
+                            </div>
+                        </div>
+
+                        <!-- Skills & Resume -->
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <h5 class="text-primary mb-3">
+                                    <i class="bi bi-tools me-2"></i>Skills & Resume
+                                </h5>
+                            </div>
+                            <div class="col-12 mb-3">
+                                <label for="skills" class="form-label">Skills *</label>
+                                <textarea class="form-control" id="skills" name="skills" rows="3" placeholder="Enter your skills (e.g., Python, React, Java, Marketing, Design...)" required></textarea>
+                                <div class="form-text">Separate skills with commas</div>
+                                <div class="invalid-feedback">Please enter your skills.</div>
+                            </div>
+                            <div class="col-12 mb-3">
+                                <label for="resume" class="form-label">Upload Resume *</label>
+                                <input type="file" class="form-control" id="resume" name="resume" accept=".pdf,.doc,.docx" required>
+                                <div class="form-text">Accepted formats: PDF, DOC, DOCX (Max 5MB)</div>
+                                <div class="invalid-feedback">Please upload your resume.</div>
+                            </div>
+                        </div>
+
+                        <!-- Social Links -->
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <h5 class="text-primary mb-3">
+                                    <i class="bi bi-link-45deg me-2"></i>Social Links (Optional)
+                                </h5>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label for="linkedin_url" class="form-label">LinkedIn Profile</label>
+                                <input type="url" class="form-control" id="linkedin_url" name="linkedin_url" placeholder="https://linkedin.com/in/yourprofile">
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label for="github_url" class="form-label">GitHub Profile</label>
+                                <input type="url" class="form-control" id="github_url" name="github_url" placeholder="https://github.com/yourusername">
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label for="portfolio_url" class="form-label">Portfolio Website</label>
+                                <input type="url" class="form-control" id="portfolio_url" name="portfolio_url" placeholder="https://yourportfolio.com">
+                            </div>
+                        </div>
+
+                        <!-- Terms and Submit -->
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <div class="form-check mb-3">
+                                    <input class="form-check-input" type="checkbox" id="terms" required>
+                                    <label class="form-check-label" for="terms">
+                                        I agree to the <a href="#" class="text-decoration-none">Terms of Service</a> and <a href="#" class="text-decoration-none">Privacy Policy</a>
+                                    </label>
+                                    <div class="invalid-feedback">You must agree to the terms and conditions.</div>
+                                </div>
+                                
+                                <button type="submit" class="btn btn-primary btn-lg w-100 mb-3">
+                                    <i class="bi bi-person-plus me-2"></i>Create Student Account
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+
+                    <!-- Login Link -->
+                    <div class="text-center">
+                        <p class="mb-0">Already have an account? <a href="{% url 'login' %}" class="text-decoration-none">Sign in here</a></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Password Strength Indicator -->
+<div class="modal fade" id="passwordStrengthModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Password Requirements</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <ul class="list-unstyled">
+                    <li><i class="bi bi-check-circle text-success me-2"></i>At least 8 characters</li>
+                    <li><i class="bi bi-check-circle text-success me-2"></i>Contains uppercase letter</li>
+                    <li><i class="bi bi-check-circle text-success me-2"></i>Contains lowercase letter</li>
+                    <li><i class="bi bi-check-circle text-success me-2"></i>Contains number</li>
+                    <li><i class="bi bi-check-circle text-success me-2"></i>Contains special character</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Password visibility toggle
+document.querySelectorAll('[id^="togglePassword"]').forEach(button => {
+    button.addEventListener('click', function() {
+        const input = this.previousElementSibling;
+        const icon = this.querySelector('i');
+        
+        if (input.type === 'password') {
+            input.type = 'text';
+            icon.classList.remove('bi-eye');
+            icon.classList.add('bi-eye-slash');
+        } else {
+            input.type = 'password';
+            icon.classList.remove('bi-eye-slash');
+            icon.classList.add('bi-eye');
+        }
+    });
+});
+
+// Form validation
+document.getElementById('studentSignupForm').addEventListener('submit', function(e) {
+    let isValid = true;
+    
+    // Check if passwords match
+    const password1 = document.getElementById('password1').value;
+    const password2 = document.getElementById('password2').value;
+    
+    if (password1 !== password2) {
+        document.getElementById('password2').classList.add('is-invalid');
+        isValid = false;
+    } else {
+        document.getElementById('password2').classList.remove('is-invalid');
+    }
+    
+    // Check file size
+    const resumeFile = document.getElementById('resume').files[0];
+    if (resumeFile && resumeFile.size > 5 * 1024 * 1024) { // 5MB
+        document.getElementById('resume').classList.add('is-invalid');
+        isValid = false;
+    }
+    
+    if (!isValid) {
+        e.preventDefault();
+    }
+});
+
+// Real-time password strength check
+document.getElementById('password1').addEventListener('input', function() {
+    const password = this.value;
+    const strength = checkPasswordStrength(password);
+    updatePasswordStrengthIndicator(strength);
+});
+
+function checkPasswordStrength(password) {
+    let score = 0;
+    
+    if (password.length >= 8) score++;
+    if (/[A-Z]/.test(password)) score++;
+    if (/[a-z]/.test(password)) score++;
+    if (/[0-9]/.test(password)) score++;
+    if (/[^A-Za-z0-9]/.test(password)) score++;
+    
+    return score;
+}
+
+function updatePasswordStrengthIndicator(strength) {
+    const strengthBar = document.querySelector('.password-strength-bar');
+    if (strengthBar) {
+        strengthBar.style.width = (strength * 20) + '%';
+        strengthBar.className = 'password-strength-bar progress-bar';
+        
+        if (strength <= 2) strengthBar.classList.add('bg-danger');
+        else if (strength <= 3) strengthBar.classList.add('bg-warning');
+        else strengthBar.classList.add('bg-success');
+    }
+}
+</script>
+{% endblock %} 

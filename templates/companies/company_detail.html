@@ -1,0 +1,207 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ company.companyprofile.company_name }} - InternQuest{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'home' %}" class="text-decoration-none">Home</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'company_list' %}" class="text-decoration-none">Companies</a></li>
+            <li class="breadcrumb-item active" aria-current="page">{{ company.companyprofile.company_name }}</li>
+        </ol>
+    </nav>
+
+    <div class="row">
+        <!-- Company Info -->
+        <div class="col-lg-8">
+            <div class="card shadow-sm mb-4">
+                <div class="card-body">
+                    <div class="d-flex align-items-center mb-4">
+                        <div class="bg-primary rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 80px; height: 80px;">
+                            <i class="bi bi-building text-white display-6"></i>
+                        </div>
+                        <div>
+                            <h1 class="h2 mb-1">{{ company.companyprofile.company_name }}</h1>
+                            <p class="text-muted mb-2">{{ company.companyprofile.industry }}</p>
+                            <div class="d-flex flex-wrap gap-2">
+                                <span class="badge bg-secondary">{{ company.companyprofile.company_size }} employees</span>
+                                {% if company.companyprofile.founded_year %}
+                                    <span class="badge bg-info">Founded {{ company.companyprofile.founded_year }}</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Company Details -->
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <div class="d-flex align-items-center">
+                                <i class="bi bi-geo-alt text-primary me-2"></i>
+                                <span>{{ company.companyprofile.location }}</span>
+                            </div>
+                        </div>
+                        {% if company.companyprofile.website %}
+                        <div class="col-md-6">
+                            <div class="d-flex align-items-center">
+                                <i class="bi bi-globe text-primary me-2"></i>
+                                <a href="{{ company.companyprofile.website }}" target="_blank" class="text-decoration-none">
+                                    {{ company.companyprofile.website }}
+                                </a>
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Description -->
+                    {% if company.companyprofile.description %}
+                    <div class="mb-4">
+                        <h5 class="mb-3">About Us</h5>
+                        <p class="mb-0">{{ company.companyprofile.description|linebreaks }}</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Active Internships -->
+            <div class="card shadow-sm">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0"><i class="bi bi-briefcase me-2"></i>Active Internships</h5>
+                </div>
+                <div class="card-body">
+                    {% if active_internships %}
+                        <div class="row">
+                            {% for internship in active_internships %}
+                            <div class="col-md-6 mb-3">
+                                <div class="card h-100 border">
+                                    <div class="card-body">
+                                        <h6 class="card-title">{{ internship.title }}</h6>
+                                        <div class="d-flex flex-wrap gap-1 mb-2">
+                                            <span class="badge bg-primary">{{ internship.category.name }}</span>
+                                            <span class="badge bg-{% if internship.internship_type == 'full_time' %}success{% else %}warning{% endif %}">
+                                                {{ internship.get_internship_type_display }}
+                                            </span>
+                                            {% if internship.is_remote %}
+                                                <span class="badge bg-secondary">Remote</span>
+                                            {% endif %}
+                                        </div>
+                                        <p class="text-muted small mb-2">{{ internship.location }}</p>
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <span class="text-success fw-bold">₹{{ internship.stipend }}/month</span>
+                                            <a href="{% url 'internship_detail' internship.id %}" class="btn btn-outline-primary btn-sm">
+                                                View Details
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <p class="text-muted text-center py-4">No active internships at the moment.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="col-lg-4">
+            <!-- Contact Info -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-light">
+                    <h6 class="mb-0"><i class="bi bi-envelope me-2"></i>Contact Information</h6>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <strong>Email:</strong><br>
+                        <a href="mailto:{{ company.email }}" class="text-decoration-none">{{ company.email }}</a>
+                    </div>
+                    {% if company.companyprofile.website %}
+                    <div class="mb-3">
+                        <strong>Website:</strong><br>
+                        <a href="{{ company.companyprofile.website }}" target="_blank" class="text-decoration-none">
+                            {{ company.companyprofile.website }}
+                        </a>
+                    </div>
+                    {% endif %}
+                    <div class="mb-3">
+                        <strong>Location:</strong><br>
+                        <span>{{ company.companyprofile.location }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Company Stats -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-light">
+                    <h6 class="mb-0"><i class="bi bi-graph-up me-2"></i>Company Stats</h6>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-6">
+                            <h5 class="text-primary mb-1">{{ active_internships.count }}</h5>
+                            <small class="text-muted">Active Internships</small>
+                        </div>
+                        <div class="col-6">
+                            <h5 class="text-success mb-1">{{ total_applications }}</h5>
+                            <small class="text-muted">Total Applications</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Actions -->
+            <div class="card shadow-sm">
+                <div class="card-header bg-light">
+                    <h6 class="mb-0"><i class="bi bi-gear me-2"></i>Actions</h6>
+                </div>
+                <div class="card-body">
+                    {% if user.is_authenticated and user.user_type == 'company' and user == company %}
+                        <a href="{% url 'internship_create' %}" class="btn btn-primary w-100 mb-2">
+                            <i class="bi bi-plus-circle me-2"></i>Post New Internship
+                        </a>
+                        <a href="{% url 'company_dashboard' %}" class="btn btn-outline-primary w-100">
+                            <i class="bi bi-speedometer2 me-2"></i>Company Dashboard
+                        </a>
+                    {% elif user.is_authenticated and user.user_type == 'student' %}
+                        <button class="btn btn-outline-secondary w-100" onclick="followCompany({{ company.id }})">
+                            <i class="bi bi-person-plus me-2"></i>Follow Company
+                        </button>
+                    {% else %}
+                        <a href="{% url 'login' %}" class="btn btn-primary w-100">
+                            <i class="bi bi-box-arrow-in-right me-2"></i>Login to Connect
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function followCompany(companyId) {
+    fetch(`/follow-company/${companyId}/`, {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value,
+        },
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            alert('Company followed successfully!');
+        } else {
+            alert('Error following company');
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('Error following company');
+    });
+}
+</script>
+{% endblock %} 

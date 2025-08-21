@@ -1,0 +1,157 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}My Bookmarks - InternQuest{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="row">
+        <!-- Sidebar -->
+        <div class="col-lg-3 mb-4">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title mb-3">
+                        <i class="bi bi-person-circle me-2"></i>Student Dashboard
+                    </h5>
+                    <div class="list-group list-group-flush">
+                        <a href="{% url 'my_applications' %}" class="list-group-item list-group-item-action">
+                            <i class="bi bi-file-text me-2"></i>My Applications
+                        </a>
+                        <a href="{% url 'my_bookmarks' %}" class="list-group-item list-group-item-action active">
+                            <i class="bi bi-bookmark me-2"></i>Bookmarked Jobs
+                        </a>
+                        <a href="{% url 'my_internships' %}" class="list-group-item list-group-item-action">
+                            <i class="bi bi-briefcase me-2"></i>My Internships
+                        </a>
+                        <a href="{% url 'profile' %}" class="list-group-item list-group-item-action">
+                            <i class="bi bi-gear me-2"></i>Profile Settings
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Main Content -->
+        <div class="col-lg-9">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2 class="mb-0">
+                    <i class="bi bi-bookmark me-2"></i>Bookmarked Internships
+                </h2>
+                <span class="badge bg-primary fs-6">{{ bookmarks.count }} Bookmark{{ bookmarks.count|pluralize }}</span>
+            </div>
+            
+            {% if bookmarks %}
+                <div class="row">
+                    {% for bookmark in bookmarks %}
+                    <div class="col-lg-6 mb-4">
+                        <div class="card h-100 shadow-sm">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-start mb-3">
+                                    <h5 class="card-title mb-0">
+                                        <a href="{% url 'internship_detail' bookmark.internship.id %}" class="text-decoration-none">
+                                            {{ bookmark.internship.title }}
+                                        </a>
+                                    </h5>
+                                    <button class="btn btn-link text-warning p-0" onclick="removeBookmark({{ bookmark.internship.id }})">
+                                        <i class="bi bi-bookmark-fill"></i>
+                                    </button>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <h6 class="text-muted mb-2">
+                                        <i class="bi bi-building me-1"></i>{{ bookmark.internship.company.name }}
+                                    </h6>
+                                    <p class="text-muted small mb-2">
+                                        <i class="bi bi-geo-alt me-1"></i>{{ bookmark.internship.location }}
+                                    </p>
+                                    <p class="text-muted small mb-0">
+                                        <i class="bi bi-calendar me-1"></i>Bookmarked on {{ bookmark.created_at|date:"M d, Y" }}
+                                    </p>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <div class="d-flex flex-wrap gap-2">
+                                        {% if bookmark.internship.is_paid %}
+                                            <span class="badge bg-success">Paid</span>
+                                        {% else %}
+                                            <span class="badge bg-secondary">Unpaid</span>
+                                        {% endif %}
+                                        <span class="badge bg-info">{{ bookmark.internship.duration }} months</span>
+                                        <span class="badge bg-warning text-dark">{{ bookmark.internship.get_type_display }}</span>
+                                    </div>
+                                </div>
+                                
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <small class="text-muted">
+                                        Deadline: {{ bookmark.internship.application_deadline|date:"M d, Y" }}
+                                    </small>
+                                    <div>
+                                        <a href="{% url 'internship_detail' bookmark.internship.id %}" class="btn btn-outline-primary btn-sm">
+                                            View Details
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                
+                <!-- Pagination -->
+                {% if is_paginated %}
+                <div class="d-flex justify-content-center mt-4">
+                    <nav aria-label="Page navigation">
+                        <ul class="pagination">
+                            {% if page_obj.has_previous %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?page=1">&laquo; First</a>
+                                </li>
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ page_obj.previous_page_number }}">Previous</a>
+                                </li>
+                            {% endif %}
+                            
+                            <li class="page-item active">
+                                <span class="page-link">
+                                    Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+                                </span>
+                            </li>
+                            
+                            {% if page_obj.has_next %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ page_obj.next_page_number }}">Next</a>
+                                </li>
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}">Last &raquo;</a>
+                                </li>
+                            {% endif %}
+                        </ul>
+                    </nav>
+                </div>
+                {% endif %}
+            {% else %}
+                <div class="text-center py-5">
+                    <div class="mb-4">
+                        <i class="bi bi-bookmark display-1 text-muted"></i>
+                    </div>
+                    <h4 class="text-muted mb-3">No Bookmarks Yet</h4>
+                    <p class="text-muted mb-4">You haven't bookmarked any internships yet. Save your favorite opportunities for easy access!</p>
+                    <a href="{% url 'internship_list' %}" class="btn btn-primary btn-lg">
+                        <i class="bi bi-search me-2"></i>Browse Internships
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<script>
+function removeBookmark(internshipId) {
+    // Add AJAX call to remove bookmark
+    if (confirm('Are you sure you want to remove this bookmark?')) {
+        // Implementation for removing bookmark via AJAX
+        location.reload();
+    }
+}
+</script>
+{% endblock %}

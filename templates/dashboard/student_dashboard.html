@@ -1,0 +1,263 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Student Dashboard - InternQuest{% endblock %}
+
+{% block extra_css %}
+<style>
+    .dashboard-card {
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(10px);
+        border: none;
+        border-radius: 15px;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    
+    .dashboard-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    }
+    
+    .stats-overview {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border-radius: 15px;
+        padding: 2rem;
+        margin-bottom: 2rem;
+    }
+    
+    .stats-item {
+        text-align: center;
+    }
+    
+    .stats-number {
+        font-size: 2.5rem;
+        font-weight: bold;
+        display: block;
+    }
+    
+    .stats-label {
+        font-size: 1rem;
+        opacity: 0.9;
+    }
+    
+    .quick-action-btn {
+        background: linear-gradient(45deg, #667eea, #764ba2);
+        border: none;
+        color: white;
+        padding: 0.75rem 1.5rem;
+        border-radius: 25px;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        display: inline-block;
+        margin: 0.25rem;
+    }
+    
+    .quick-action-btn:hover {
+        transform: scale(1.05);
+        color: white;
+        text-decoration: none;
+    }
+    
+    .application-status {
+        padding: 0.25rem 0.75rem;
+        border-radius: 15px;
+        font-size: 0.875rem;
+        font-weight: 500;
+    }
+    
+    .status-pending {
+        background-color: #fff3cd;
+        color: #856404;
+    }
+    
+    .status-accepted {
+        background-color: #d1edff;
+        color: #0c5460;
+    }
+    
+    .status-rejected {
+        background-color: #f8d7da;
+        color: #721c24;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h1 class="display-4 fw-bold text-center mb-2">
+                Welcome back, {{ user.first_name|default:user.username }}!
+            </h1>
+            <p class="lead text-center text-muted">Your student dashboard</p>
+        </div>
+    </div>
+
+    <!-- Stats Overview -->
+    <div class="stats-overview">
+        <div class="row">
+            <div class="col-md-4 stats-item">
+                <span class="stats-number">{{ applications.count }}</span>
+                <span class="stats-label">Applications Submitted</span>
+            </div>
+            <div class="col-md-4 stats-item">
+                <span class="stats-number">{{ bookmarks.count }}</span>
+                <span class="stats-label">Bookmarked Internships</span>
+            </div>
+            <div class="col-md-4 stats-item">
+                <span class="stats-number">{{ recent_internships.count }}</span>
+                <span class="stats-label">New Opportunities</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="row mb-4">
+        <div class="col-12 text-center">
+            <h3 class="mb-3">Quick Actions</h3>
+            <a href="{% url 'internships:internship_list' %}" class="quick-action-btn">
+                <i class="fas fa-search"></i> Browse Internships
+            </a>
+            <a href="{% url 'accounts:my_applications' %}" class="quick-action-btn">
+                <i class="fas fa-file-alt"></i> My Applications
+            </a>
+            <a href="{% url 'accounts:my_bookmarks' %}" class="quick-action-btn">
+                <i class="fas fa-bookmark"></i> My Bookmarks
+            </a>
+            <a href="{% url 'accounts:profile' %}" class="quick-action-btn">
+                <i class="fas fa-user"></i> Update Profile
+            </a>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Recent Applications -->
+        <div class="col-lg-6 mb-4">
+            <div class="card dashboard-card h-100">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-file-alt"></i> Recent Applications
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if applications %}
+                        {% for application in applications|slice:":5" %}
+                            <div class="d-flex justify-content-between align-items-center mb-3 p-3 bg-light rounded">
+                                <div>
+                                    <h6 class="mb-1">{{ application.internship.title }}</h6>
+                                    <small class="text-muted">{{ application.internship.company.company_name }}</small>
+                                </div>
+                                <div class="text-end">
+                                    <span class="application-status status-{{ application.status|lower }}">
+                                        {{ application.get_status_display }}
+                                    </span>
+                                    <small class="text-muted d-block">{{ application.applied_at|date:"M d, Y" }}</small>
+                                </div>
+                            </div>
+                        {% endfor %}
+                        {% if applications.count > 5 %}
+                            <div class="text-center">
+                                <a href="{% url 'accounts:my_applications' %}" class="btn btn-outline-primary">
+                                    View All Applications ({{ applications.count }})
+                                </a>
+                            </div>
+                        {% endif %}
+                    {% else %}
+                        <div class="text-center py-4">
+                            <i class="fas fa-file-alt fa-3x text-muted mb-3"></i>
+                            <p class="text-muted">No applications yet</p>
+                            <a href="{% url 'internships:internship_list' %}" class="btn btn-primary">
+                                Start Applying for Internships
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Internships -->
+        <div class="col-lg-6 mb-4">
+            <div class="card dashboard-card h-100">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-briefcase"></i> Latest Opportunities
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if recent_internships %}
+                        {% for internship in recent_internships %}
+                            <div class="d-flex justify-content-between align-items-center mb-3 p-3 bg-light rounded">
+                                <div>
+                                    <h6 class="mb-1">
+                                        <a href="{% url 'internships:internship_detail' internship.id %}" class="text-decoration-none">
+                                            {{ internship.title }}
+                                        </a>
+                                    </h6>
+                                    <small class="text-muted">{{ internship.company.company_name }}</small>
+                                </div>
+                                <div class="text-end">
+                                    <small class="text-muted">{{ internship.created_at|date:"M d, Y" }}</small>
+                                </div>
+                            </div>
+                        {% endfor %}
+                        <div class="text-center">
+                            <a href="{% url 'internships:internship_list' %}" class="btn btn-outline-primary">
+                                View All Internships
+                            </a>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-4">
+                            <i class="fas fa-briefcase fa-3x text-muted mb-3"></i>
+                            <p class="text-muted">No internships available</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bookmarked Internships -->
+    {% if bookmarks %}
+    <div class="row">
+        <div class="col-12">
+            <div class="card dashboard-card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-bookmark"></i> Your Bookmarks
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        {% for bookmark in bookmarks|slice:":4" %}
+                            <div class="col-md-6 col-lg-3 mb-3">
+                                <div class="card h-100">
+                                    <div class="card-body">
+                                        <h6 class="card-title">
+                                            <a href="{% url 'internships:internship_detail' bookmark.internship.id %}" class="text-decoration-none">
+                                                {{ bookmark.internship.title|truncatechars:30 }}
+                                            </a>
+                                        </h6>
+                                        <p class="card-text small text-muted">
+                                            {{ bookmark.internship.company.company_name }}
+                                        </p>
+                                        <small class="text-muted">Bookmarked {{ bookmark.created_at|date:"M d" }}</small>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                    {% if bookmarks.count > 4 %}
+                        <div class="text-center">
+                            <a href="{% url 'accounts:my_bookmarks' %}" class="btn btn-outline-primary">
+                                View All Bookmarks ({{ bookmarks.count }})
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
